@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maratona Tech 2026 - ControlaTech</title>
+  <style>
+    /* -------------------------------------------------------------
+       VARIÁVEIS CSS (Facilita manutenção, temas e acessibilidade)
+    ------------------------------------------------------------- */
+    :root {
+      --bg-color: #f4f6f9;
+      --card-bg: #ffffff;
+      --primary-color: #1a56db;
+      --primary-hover: #1e429f;
+      --text-main: #111827;
+      --text-muted: #4b5563;
+      --success-color: #057a55;
+      --danger-color: #e02424;
+      --border-color: #d1d5db;
+      --focus-ring: #76a9fa;
+      --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* Reset básico focado em acessibilidade */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: var(--font-family);
+      line-height: 1.6;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Container Principal */
+    .app-container {
+      width: 100%;
+      max-width: 600px;
+      background-color: var(--card-bg);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    header {
+      margin-bottom: 24px;
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      color: var(--primary-color);
+    }
+
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Card de Resumo com ARIA Live */
+    .dashboard-card {
+      background-color: var(--bg-color);
+      border-left: 6px solid var(--primary-color);
+      padding: 16px;
+      border-radius: 6px;
+      margin-bottom: 24px;
+    }
+
+    .saldo-valor {
+      font-size: 2rem;
+      font-weight: bold;
+      color: var(--text-main);
+    }
+
+    /* Formulário e Controles */
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    input, select, button {
+      padding: 12px;
+      font-size: 1rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+    }
+
+    /* Estilização explícita de FOCO para acessibilidade visual/teclado */
+    input:focus-visible, select:focus-visible, button:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    button {
+      background-color: var(--primary-color);
+      color: white;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    button:hover {
+      background-color: var(--primary-hover);
+    }
+
+    /* Lista de Transações */
+    .lista-section h2 {
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .tag-entrada {
+      color: var(--success-color);
+      font-weight: bold;
+    }
+
+    .tag-saida {
+      color: var(--danger-color);
+      font-weight: bold;
+    }
+
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <main class="app-container">
+    <header>
+      <h1>ControlaTech 2026</h1>
+      <p class="subtitle">Gestão financeira acessível para estudantes</p>
+    </header>
+
+    <!-- Painel com suporte a leitores de tela quando o valor muda (aria-live) -->
+    <section class="dashboard-card" aria-region="Resumo Financeiro">
+      <h2>Saldo Atual</h2>
+      <div id="saldo" class="saldo-valor" aria-live="polite">R$ 0,00</div>
+    </section>
+
+    <!-- Formulário Principal -->
+    <section>
+      <form id="transacaoForm" aria-label="Adicionar nova transação">
+        <div class="form-group">
+          <label for="descricao">Descrição da Atividade/Gasto</label>
+          <input type="text" id="descricao" placeholder="Ex: Lanche da cantina, Passagem" required>
+        </div>
+
+        <div class="form-group">
+          <label for="valor">Valor (R$)</label>
+          <input type="number" id="valor" step="0.01" min="0.01" placeholder="0,00" required>
+        </div>
+
+        <div class="form-group">
+          <label for="tipo">Tipo de Operação</label>
+          <select id="tipo" required>
+            <option value="entrada">Entrada (Ganho / Mesada)</option>
+            <option value="saida">Saída (Gasto / Despesa)</option>
+          </select>
+        </div>
+
+        <button type="submit" id="btnSalvar">Adicionar Registro</button>
+      </form>
+    </section>
+
+    <!-- Histórico de Registros -->
+    <section class="lista-section">
+      <h2>Histórico</h2>
+      <ul id="listaTransacoes" aria-label="Lista de transações cadastradas">
+        <!-- Itens inseridos dinamicamente via JS -->
+      </ul>
+    </section>
+
+    <footer>
+      <p>Projeto desenvolvido para a Maratona Tech 2026 - Nível III</p>
+    </footer>
+  </main>
+
+  <!-- -------------------------------------------------------------
+       LÓGICA JAVASCRIPT (Variáveis, Escopo, Arrays e Eventos)
+  ------------------------------------------------------------- -->
+  <script>
+    // 1. Declaração de Variáveis e Seleção do DOM
+    const transacaoForm = document.getElementById('transacaoForm');
+    const descricaoInput = document.getElementById('descricao');
+    const valorInput = document.getElementById('valor');
+    const tipoSelect = document.getElementById('tipo');
+    const listaTransacoes = document.getElementById('listaTransacoes');
+    const saldoElement = document.getElementById('saldo');
+
+    // Array (estrutura de dados) para armazenar as transações
+    let transacoes = [];
+
+    // 2. Funções de Manipulação da Regra de Negócio
+
+    // Atualiza o saldo total e re-renderiza na tela
+    function calcularSaldo() {
+      const saldoTotal = transacoes.reduce((acumulador, transacao) => {
+        return transacao.tipo === 'entrada' 
+          ? acumulador + transacao.valor 
+          : acumulador - transacao.valor;
+      }, 0);
+
+      // Formatação em moeda brasileira (pt-BR)
+      saldoElement.textContent = saldoTotal.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      });
+    }
+
+    // Renderiza a lista de itens no HTML
+    function atualizarInterface() {
+      listaTransacoes.innerHTML = '';
+
+      transacoes.forEach((transacao) => {
+        const li = document.createElement('li');
+        
+        const classeTipo = transacao.tipo === 'entrada' ? 'tag-entrada' : 'tag-saida';
+        const sinal = transacao.tipo === 'entrada' ? '+' : '-';
+
+        li.innerHTML = `
+          <span>${transacao.descricao}</span>
+          <span class="${classeTipo}">${sinal} R$ ${transacao.valor.toFixed(2)}</span>
+        `;
+
+        listaTransacoes.appendChild(li);
+      });
+
+      calcularSaldo();
+    }
+
+    // 3. Eventos em JavaScript
+
+    // Escuta o evento de submissão do formulário
+    transacaoForm.addEventListener('submit', function(e) {
+      e.preventDefault(); // Impede o recarregamento da página
+
+      // Captura e tratamento dos valores dos inputs
+      const descricao = descricaoInput.value.trim();
+      const valor = parseFloat(valorInput.value);
+      const tipo = tipoSelect.value;
+
+      if (descricao && !isNaN(valor) && valor > 0) {
+        // Criação do objeto
+        const novaTransacao = {
+          id: Date.now(),
+          descricao: descricao,
+          valor: valor,
+          tipo: tipo
+        };
+
+        // Adiciona ao array principal
+        transacoes.push(novaTransacao);
+
+        // Atualiza a interface do usuário (UX/UI)
+        atualizarInterface();
+
+        // Reseta o formulário e devolve o foco para acessibilidade por teclado
+        transacaoForm.reset();
+        descricaoInput.focus();
+      }
+    });
+  </script>
+</body>
+</html>
